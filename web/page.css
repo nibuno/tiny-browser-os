@@ -4,7 +4,7 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
 main{max-width:1100px;margin:auto;padding:24px 16px 48px}
 h1{font-size:24px;line-height:1.4;margin:0 0 8px}h2{font-size:16px;margin:0 0 4px}
-p{margin:0 0 16px}.small{font-size:14px;color:var(--quiet)}
+p{margin:0 0 16px}a{color:inherit}.small{font-size:14px;color:var(--quiet)}
 button{font:inherit;min-height:44px;padding:6px 16px;border:1px solid var(--ink);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
 #run,button[aria-pressed=true]{background:var(--ink);color:var(--paper)}#lessons button[aria-pressed=true]{background:var(--panel);color:var(--ink);border-width:2px;font-weight:700}
 button:disabled{opacity:.6}:focus-visible{outline:3px solid #777;outline-offset:2px}

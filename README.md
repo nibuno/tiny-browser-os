@@ -11,7 +11,9 @@
 
 ## 動かす
 
-Node.js があれば動きます。インストールするものはありません。
+https://nibuno.github.io/tiny-browser-os/ を開くと、すぐに試せます。
+
+手元では、Node.js があれば動きます。インストールするものはありません。
 
 ```bash
 node serve.mjs
@@ -63,4 +65,4 @@ npm test
 独自に書いたコードは [MIT ライセンス](LICENSE)です。`web/` の wasm には、次のソフトウェアも含まれます。
 
 - [SQLite](https://sqlite.org/copyright.html) 3.55.0（パブリックドメイン）。ソースは変えず、足りない関数を `programs/compat.h` で補っています
-- wasi-libc（musl と cloudlibc を含む）と compiler-rt。wasm に組み込まれています。ライセンスは [`licenses/`](licenses/) にあります
+- wasi-libc（musl と cloudlibc を含む）と compiler-rt。wasm に組み込まれています。ライセンスは [`web/licenses.txt`](web/licenses.txt) にまとめています
