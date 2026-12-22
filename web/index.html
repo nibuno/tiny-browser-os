@@ -10,24 +10,31 @@
 </head>
 <body>
 <main>
+<header>
 <h1>ブラウザの中の小さな OS</h1>
-<p>AとBは、同じファイルを使う2つの端末です。プログラムは1つずつ別の Worker で動き、共有メモリは使いません。手順のボタンでも、自分で打っても動かせます。</p>
+<p>AとBは、同じファイルを使う2つの端末です。プロセスごとに別の Worker で動き、共有メモリは使いません。</p>
+</header>
 <div id="lessons" role="group" aria-label="試すこと"></div>
 <div id="guide">
 <p id="count"></p>
-<p id="note" role="status"></p>
-<pre id="next"></pre>
-<button id="run" type="button" disabled>読み込み中…</button>
+<div class="reserve" id="notes"><p id="note" role="status">読み込み中です。</p></div>
+<button id="run" type="button" disabled>実行</button>
+<button id="reset" type="button" disabled>最初に戻す</button>
+<div class="reserve" id="commands"><pre id="next"></pre></div>
 </div>
-<div id="terms">
-<section aria-label="端末 A"><h2>A</h2><div class="term" id="t0"></div></section>
-<section aria-label="端末 B"><h2>B</h2><div class="term" id="t1"></div></section>
+<div id="machine">
+<section class="side" id="a" aria-label="端末 A"><h2>A</h2><div class="term" id="t0"></div><ul class="processes" id="p0" aria-label="Aのプロセス"></ul></section>
+<section id="kernel" aria-label="カーネル"><h2>カーネル</h2>
+<div id="file"><code id="path"></code><p id="contents"></p></div>
+<h3>ロック</h3>
+<div id="lock"><p id="l0"></p><p id="l1"></p></div>
+</section>
+<section class="side" id="b" aria-label="端末 B"><h2>B</h2><div class="term" id="t1"></div><ul class="processes" id="p1" aria-label="Bのプロセス"></ul></section>
 </div>
-<p class="small" id="keys">コマンドは <code>ls cat echo ps kill sleep spin buy sqlite3</code>。<code>&amp;</code> で裏で実行し、<code>&gt;</code> でファイルに書きます（前後に空白が要ります）。止めるには Ctrl-C を押すか、別の端末で <code>kill</code> に PID を渡します。端末から出るには Shift+Tab を押します。</p>
-<h2>プロセス</h2>
-<table><thead><tr><th>PID</th><th>端末</th><th>コマンド</th><th>状態</th></tr></thead><tbody id="processes"></tbody></table>
-<p><button id="reset" type="button" disabled>最初に戻す</button></p>
-<p class="small"><a href="https://github.com/nibuno/tiny-browser-os">ソースコード</a>　<a href="licenses.txt">ライセンス</a></p>
+<footer>
+<p id="keys">端末には自分でも入力できます。コマンドは <code>ls cat echo ps kill sleep spin buy sqlite3</code>。<code>&amp;</code> で裏で実行し、<code>&gt;</code> でファイルに書きます（前後に空白が要ります）。止めるには Ctrl-C を押すか、別の端末で <code>kill</code> に PID を渡します。端末から出るには Shift+Tab を押します。</p>
+<p><a href="https://github.com/nibuno/tiny-browser-os">ソースコード</a><a href="licenses.txt">ライセンス</a></p>
+</footer>
 </main>
 <script type="module" src="main.js"></script>
 </body>

@@ -92,7 +92,7 @@ export class Kernel {
   sys_stat(p, target) { const f = typeof target === "number" ? p.fds[target] : { node: target === "/" ? this.node(undefined, true) : this.files.get(target) }; return f?.terminal ? { type: 2, size: 0, inode: 0 } : f?.node ? { type: f.node.directory ? 3 : 4, size: f.node.size, inode: f.node.inode } : NOENT; }
   sys_truncate(p, fd, size) { const { node } = p.fds[fd]; if (size > node.data.length) { const grown = new Uint8Array(size); grown.set(node.data.subarray(0, node.size)); node.data = grown; } if (size > node.size) node.data.fill(0, node.size, size); node.size = size; return 0; }
   sys_list() { return [...this.files.keys()].filter(path => path.lastIndexOf("/") === 0).map(path => path.slice(1)); }
-  sys_mkdir(p, path) { if (this.files.has(path)) return EXIST; this.files.set(path, this.node(undefined, true)); return 0; }
+  sys_mkdir(p, path) { const old = this.files.get(path); if (old) { old.tried = { pid: p.pid, at: performance.now() }; return EXIST; } this.files.set(path, Object.assign(this.node(undefined, true), { maker: p.pid })); return 0; }
   sys_unlink(p, path) { if ([...this.files.keys()].some(k => k.startsWith(path + "/"))) return NOTEMPTY; return this.files.delete(path) ? 0 : NOENT; }
   sys_spawn(p, args, output, foreground) { const pid = this.spawn(args, p.terminal, output, p.pid); if (pid > 0 && foreground) p.terminal.foreground = pid; return pid; }
   async sys_wait(p, pid) { const child = this.processes.get(pid); const code = child ? await child.exited : 0; p.terminal.foreground = 0; return code; }

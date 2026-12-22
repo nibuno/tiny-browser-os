@@ -1,23 +1,66 @@
-:root{color-scheme:light dark;--ink:#111;--paper:#fff;--quiet:#5c5c5c;--line:#bbb;--panel:#f3f3f3}
-@media(prefers-color-scheme:dark){:root{--ink:#eee;--paper:#151515;--quiet:#aaa;--line:#555;--panel:#242424}}
+/* Black, white and one pattern. Stripes that move: a program is running. Stripes that stand still: it is stopped, waiting for a lock. */
+:root{color-scheme:light dark;--ink:#000;--paper:#fff;--quiet:#595959;--line:#c4c4c4;--stripe:#000;--gap:#fff;--screen:#000;--text:#f2f2f2;--rim:#000}
+@media(prefers-color-scheme:dark){:root{--ink:#f2f2f2;--paper:#1c1c1c;--quiet:#b0b0b0;--line:#555;--stripe:#f2f2f2;--gap:#1c1c1c;--rim:#777}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
-main{max-width:1100px;margin:auto;padding:24px 16px 48px}
-h1{font-size:24px;line-height:1.4;margin:0 0 8px}h2{font-size:16px;margin:0 0 4px}
-p{margin:0 0 16px}a{color:inherit}.small{font-size:14px;color:var(--quiet)}
-button{font:inherit;min-height:44px;padding:6px 16px;border:1px solid var(--ink);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer}
-#run,button[aria-pressed=true]{background:var(--ink);color:var(--paper)}#lessons button[aria-pressed=true]{background:var(--panel);color:var(--ink);border-width:2px;font-weight:700}
-button:disabled{opacity:.6}:focus-visible{outline:3px solid #777;outline-offset:2px}
-#lessons{display:flex;flex-wrap:wrap;gap:8px}
-#guide{margin:16px 0 20px;scroll-margin:8px}#count{margin:0;font-size:14px;color:var(--quiet)}#note{margin:0 0 12px;font-weight:700}
+main{max-width:1240px;margin:auto;padding:40px 24px 56px}
+h1,h2,h3,p,ul,pre{margin:0;padding:0}ul{list-style:none}a{color:inherit}
 pre,code,.term{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-#next{margin:0 0 12px;padding:10px 12px;border-radius:6px;background:var(--panel);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-#terms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:12px}
-.term{position:relative;height:260px;overflow:hidden;border:1px solid var(--ink);border-radius:6px;font-size:13px;line-height:18px;cursor:text}
-.term:focus-within{outline:3px solid #777}
-.view{margin:0;padding:6px;height:100%;overflow:hidden auto;white-space:pre;font:inherit}
+h1{font-size:34px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
+header p{margin-top:10px;color:var(--quiet)}
+button{font:inherit;min-height:48px;padding:6px 18px;border:1px solid var(--ink);border-radius:0;background:none;color:var(--ink);cursor:pointer}
+button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--quiet);outline-offset:3px}
+
+#lessons{display:flex;gap:28px;margin-top:28px;border-bottom:1px solid var(--line)}
+#lessons button{padding:6px 0;border:0;border-bottom:4px solid transparent;color:var(--quiet)}
+#lessons button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:700}
+
+/* Every note and command of the lesson lies in the same cell, unseen, so that nothing below moves from step to step. */
+.reserve{display:grid}.reserve>*{grid-area:1/1}.ghost{visibility:hidden}
+#guide{display:grid;grid-template:"count count count" "notes notes notes" "run commands reset"/200px 1fr auto;column-gap:16px;align-items:start;margin:20px 0 28px}
+#count{grid-area:count;font-size:14px;color:var(--quiet);font-variant-numeric:tabular-nums}
+#notes{grid-area:notes;margin-bottom:14px;font-size:20px;line-height:1.6;font-weight:700}
+#run{grid-area:run;padding:6px 10px;background:var(--ink);color:var(--paper);font-weight:700}
+#reset{grid-area:reset}
+#commands{grid-area:commands}
+#commands pre{min-height:48px;padding:12px 0;font-size:14px;line-height:24px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+#machine{display:grid;grid-template-columns:minmax(0,1fr) 232px minmax(0,1fr);gap:20px}
+h2{font-size:18px;line-height:28px;margin-bottom:6px}
+.term{position:relative;height:300px;overflow:hidden;border:1px solid var(--rim);background:var(--screen);color:var(--text);font-size:13px;line-height:18px;cursor:text}
+.term:focus-within{outline:3px solid var(--quiet);outline-offset:2px}
+.view{padding:10px;height:100%;overflow:hidden auto;white-space:pre;font:inherit}
 .probe{position:absolute;visibility:hidden;white-space:pre}
 .keys{position:absolute;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;resize:none;font-size:16px}
-.cursor{outline:1px solid var(--quiet)}.term:focus-within .cursor{background:var(--ink);color:var(--paper)}
-table{border-collapse:collapse;margin-bottom:20px;font-size:14px}th,td{padding:4px 20px 4px 0;border-bottom:1px solid var(--line);text-align:left}
-@media(max-width:700px){main{padding-top:16px}#terms{grid-template-columns:minmax(0,1fr);gap:10px}.term{height:130px}}
+.cursor{outline:1px solid #999}.term:focus-within .cursor{background:var(--text);color:var(--screen)}
+
+.stripes,.processes .run i{background:0 0/12px 12px linear-gradient(135deg,var(--stripe) 25%,var(--gap) 25% 50%,var(--stripe) 50% 75%,var(--gap) 75%)}
+.processes{height:124px;margin-top:8px;overflow:auto;font-size:14px}
+.processes li{display:grid;grid-template-columns:2.2em 1fr auto 44px;gap:10px;align-items:center;height:30px;border-bottom:1px solid var(--line)}
+.processes code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.processes span{color:var(--quiet)}
+.processes i{height:12px;border:1px solid var(--line)}.processes .run i,.processes .held i{border-color:var(--stripe)}
+.processes .run i{animation:run .5s linear infinite}
+@keyframes run{to{background-position:12px 0}}
+
+#file{border:1px solid var(--ink);padding:12px;text-align:center}
+#path{font-size:14px}
+#contents{height:76px;font-size:56px;line-height:76px;font-weight:800;font-variant-numeric:tabular-nums}#contents.words{font-size:24px}
+h3{margin:14px 0 4px;font-size:14px;line-height:22px}
+#lock{display:grid;grid-template-columns:1fr 1fr}
+#lock p{height:72px;display:grid;place-items:center;border:1px solid var(--ink);font-size:14px;line-height:1.4;text-align:center}
+#lock p+p{border-left:0}#lock .owner{background:var(--ink);color:var(--paper);font-weight:700}
+#lock .stripes b{padding:2px 6px;background:var(--paper)}
+
+footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--quiet)}
+footer p{max-width:52em}footer p+p{margin-top:10px}footer a{display:inline-block;margin-right:20px;padding:6px 0}
+@media(max-width:1000px){#machine{grid-template:"k k" "a b"/1fr 1fr}#a{grid-area:a}#b{grid-area:b}
+#kernel{grid-area:k;display:grid;grid-template:"h h h" "f l q"/1fr auto 1fr;column-gap:14px;align-items:center}#kernel h2{grid-area:h}#kernel h3{grid-area:l;margin:0}
+#file{grid-area:f;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 12px}#contents{height:48px;font-size:32px;line-height:48px;white-space:nowrap}#contents.words{font-size:18px}#lock{grid-area:q}#lock p{height:58px}}
+@media(max-width:700px){main{padding:20px 16px 40px}h1{font-size:25px}header p{margin-top:6px;font-size:14px}
+#lessons{margin-top:14px;gap:0;justify-content:space-between}#lessons button{font-size:15px}
+#guide{grid-template:"count count" "notes notes" "run reset" "commands commands"/1fr auto;column-gap:10px;margin:10px 0 14px}#notes{margin-bottom:10px;font-size:16px}
+#commands pre{min-height:0;padding:8px 0 0;font-size:13px;line-height:20px}
+#machine{grid-template:"a" "k" "b"/minmax(0,1fr);gap:12px}h2{margin-bottom:2px;font-size:16px;line-height:24px}#kernel h2{margin:0}
+.term{height:118px}.view{padding:6px 8px}.processes{height:29px;margin-top:0}.processes li{height:29px}.processes .parent{display:none}.many .processes{height:87px}}
+@media(prefers-reduced-motion:reduce){.processes .run i{animation:none}}
