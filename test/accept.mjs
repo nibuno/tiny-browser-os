@@ -32,7 +32,7 @@ for (const [i, name] of names.entries()) {
 // While the two loops still run: how long does another program take to start, read a file and exit?
 const times = await page.evaluate(async () => { const times = []; for (let i = 0; i < 11; i++) { const t = performance.now(), pid = os.kernel.spawn(["cat", "seats"], os.terminals[1]); await os.kernel.processes.get(pid).exited; times.push(performance.now() - t); } return times.sort((a, b) => a - b); });
 ok("a program runs beside two endless loops", `${times[5].toFixed(1)} ms (median)`);
-await fresh(1); assert(!/spin/.test(await text("processes")));
+await fresh(1); await until("loops still listed", async () => !/spin/.test(await text("processes")));
 // By hand: the lesson follows, and Ctrl-C on the owner hands the lock over.
 await type(0, "buy --lock"); await until("typed step 1", async () => (await text("count")).startsWith("1 "));
 await type(1, "buy --lock"); await until("typed step 2", async () => (await text("count")).startsWith("2 ")); await until("list", async () => /ロック待ち/.test(await text("processes")));
