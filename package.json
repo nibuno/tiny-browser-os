@@ -1,6 +1,7 @@
 {
   "name": "tiny-browser-os",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "start": "node serve.mjs",
