@@ -1,4 +1,4 @@
-/* Black, white and one pattern. Stripes that move: a program is running. Stripes that stand still: it is stopped, waiting for a lock. */
+/* Black, white and one pattern: solid is a program that runs or an owner, stripes are somebody waiting for a lock. */
 :root{color-scheme:light dark;--ink:#000;--paper:#fff;--quiet:#595959;--line:#c4c4c4;--stripe:#000;--gap:#fff;--screen:#000;--text:#f2f2f2;--rim:#000}
 @media(prefers-color-scheme:dark){:root{--ink:#f2f2f2;--paper:#1c1c1c;--quiet:#b0b0b0;--line:#555;--stripe:#f2f2f2;--gap:#1c1c1c;--rim:#777}}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -11,14 +11,14 @@ header p{margin-top:10px;color:var(--quiet)}
 button{font:inherit;min-height:48px;padding:6px 18px;border:1px solid var(--ink);border-radius:0;background:none;color:var(--ink);cursor:pointer}
 button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--quiet);outline-offset:3px}
 
-#lessons{display:flex;gap:28px;margin-top:28px;border-bottom:1px solid var(--line)}
+#lessons{display:flex;min-height:49px;gap:28px;margin-top:28px;border-bottom:1px solid var(--line)}
 #lessons button{padding:6px 0;border:0;border-bottom:4px solid transparent;color:var(--quiet)}
 #lessons button[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:700}
 
 /* Every note and command of the lesson lies in the same cell, unseen, so that nothing below moves from step to step. */
 .reserve{display:grid}.reserve>*{grid-area:1/1}.ghost{visibility:hidden}
 #guide{display:grid;grid-template:"count count count" "notes notes notes" "run commands reset"/200px 1fr auto;column-gap:16px;align-items:start;margin:20px 0 28px}
-#count{grid-area:count;font-size:14px;color:var(--quiet);font-variant-numeric:tabular-nums}
+#count{grid-area:count;min-height:24px;font-size:14px;color:var(--quiet);font-variant-numeric:tabular-nums}
 #notes{grid-area:notes;margin-bottom:14px;font-size:20px;line-height:1.6;font-weight:700}
 #run{grid-area:run;padding:6px 10px;background:var(--ink);color:var(--paper);font-weight:700}
 #reset{grid-area:reset}
@@ -34,18 +34,17 @@ h2{font-size:18px;line-height:28px;margin-bottom:6px}
 .keys{position:absolute;left:0;bottom:0;width:1px;height:1px;padding:0;border:0;opacity:0;resize:none;font-size:16px}
 .cursor{outline:1px solid #999}.term:focus-within .cursor{background:var(--text);color:var(--screen)}
 
-.stripes,.processes .run i{background:0 0/12px 12px linear-gradient(135deg,var(--stripe) 25%,var(--gap) 25% 50%,var(--stripe) 50% 75%,var(--gap) 75%)}
+.stripes{background:0 0/12px 12px linear-gradient(135deg,var(--stripe) 25%,var(--gap) 25% 50%,var(--stripe) 50% 75%,var(--gap) 75%)}
 .processes{height:124px;margin-top:8px;overflow:auto;font-size:14px}
 .processes li{display:grid;grid-template-columns:2.2em 1fr auto 44px;gap:10px;align-items:center;height:30px;border-bottom:1px solid var(--line)}
 .processes code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .processes span{color:var(--quiet)}
 .processes i{height:12px;border:1px solid var(--line)}.processes .run i,.processes .held i{border-color:var(--stripe)}
-.processes .run i{animation:run .5s linear infinite}
-@keyframes run{to{background-position:12px 0}}
+.processes .run i{background:var(--stripe)}
 
 #file{border:1px solid var(--ink);padding:12px;text-align:center}
 #path{font-size:14px}
-#contents{height:76px;font-size:56px;line-height:76px;font-weight:800;font-variant-numeric:tabular-nums}#contents.words{font-size:24px}
+#contents{height:76px;font-size:56px;line-height:76px;font-weight:800;font-variant-numeric:tabular-nums}#contents{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#contents.words{font-size:24px}
 h3{margin:14px 0 4px;font-size:14px;line-height:22px}
 #lock{display:grid;grid-template-columns:1fr 1fr}
 #lock p{height:72px;display:grid;place-items:center;border:1px solid var(--ink);font-size:14px;line-height:1.4;text-align:center}
@@ -56,11 +55,14 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);font-si
 footer p{max-width:52em}footer p+p{margin-top:10px}footer a{display:inline-block;margin-right:20px;padding:6px 0}
 @media(max-width:1000px){#machine{grid-template:"k k" "a b"/1fr 1fr}#a{grid-area:a}#b{grid-area:b}
 #kernel{grid-area:k;display:grid;grid-template:"h h h" "f l q"/1fr auto 1fr;column-gap:14px;align-items:center}#kernel h2{grid-area:h}#kernel h3{grid-area:l;margin:0}
-#file{grid-area:f;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 12px}#contents{height:48px;font-size:32px;line-height:48px;white-space:nowrap}#contents.words{font-size:18px}#lock{grid-area:q}#lock p{height:58px}}
+#file{grid-area:f;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 12px}#contents{height:48px;font-size:32px;line-height:48px}#contents.words{font-size:18px}#lock{grid-area:q}#lock p{height:58px}}
 @media(max-width:700px){main{padding:20px 16px 40px}h1{font-size:25px}header p{margin-top:6px;font-size:14px}
 #lessons{margin-top:14px;gap:0;justify-content:space-between}#lessons button{font-size:15px}
-#guide{grid-template:"count count" "notes notes" "run reset" "commands commands"/1fr auto;column-gap:10px;margin:10px 0 14px}#notes{margin-bottom:10px;font-size:16px}
+#guide{grid-template:"count count" "notes notes" "run reset" "commands commands"/1fr auto;column-gap:10px;margin:10px 0 14px}#notes{min-height:77px;margin-bottom:10px;font-size:16px}
 #commands pre{min-height:0;padding:8px 0 0;font-size:13px;line-height:20px}
-#machine{grid-template:"a" "k" "b"/minmax(0,1fr);gap:12px}h2{margin-bottom:2px;font-size:16px;line-height:24px}#kernel h2{margin:0}
-.term{height:118px}.view{padding:6px 8px}.processes{height:29px;margin-top:0}.processes li{height:29px}.processes .parent{display:none}.many .processes{height:87px}}
-@media(prefers-reduced-motion:reduce){.processes .run i{animation:none}}
+#machine{grid-template:"k" "a" "b"/minmax(0,1fr);gap:10px}h2{font-size:16px}
+#kernel{grid-template:"f l q"/1.25fr auto 1.25fr;column-gap:8px}#kernel h2,header p{display:none}#kernel h3{max-width:5em;font-size:12px;line-height:1.3}
+#file{height:48px;padding:4px 8px;gap:6px}#path{font-size:12px}#contents.words{font-size:15px}
+#lock p{height:48px;font-size:12px}#lock .stripes b{padding:2px 3px}
+.side{display:grid;grid-template:"t t" "h p"/auto 1fr;column-gap:12px}.side h2{grid-area:h;margin:0;line-height:29px}.side .term{grid-area:t;height:102px}.view{padding:6px 8px}
+.side .processes{grid-area:p;height:29px;margin:0}.processes li{height:29px}.processes .parent{display:none}.many #a .processes{height:87px}}

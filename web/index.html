@@ -26,13 +26,13 @@
 <section class="side" id="a" aria-label="端末 A"><h2>A</h2><div class="term" id="t0"></div><ul class="processes" id="p0" aria-label="Aのプロセス"></ul></section>
 <section id="kernel" aria-label="カーネル"><h2>カーネル</h2>
 <div id="file"><code id="path"></code><p id="contents"></p></div>
-<h3>ロック</h3>
+<h3 id="lockname">ロック</h3>
 <div id="lock"><p id="l0"></p><p id="l1"></p></div>
 </section>
 <section class="side" id="b" aria-label="端末 B"><h2>B</h2><div class="term" id="t1"></div><ul class="processes" id="p1" aria-label="Bのプロセス"></ul></section>
 </div>
 <footer>
-<p id="keys">端末には自分でも入力できます。コマンドは <code>ls cat echo ps kill sleep spin buy sqlite3</code>。<code>&amp;</code> で裏で実行し、<code>&gt;</code> でファイルに書きます（前後に空白が要ります）。止めるには Ctrl-C を押すか、別の端末で <code>kill</code> に PID を渡します。端末から出るには Shift+Tab を押します。</p>
+<p id="keys">端末には自分でも入力できます。コマンドは <code>ls cat echo ps kill sleep spin buy sqlite3</code>。<code>&amp;</code> でバックグラウンドで実行し、<code>&gt;</code> でファイルに書きます（<code>&gt;</code> の前後には空白を入れます）。止めるには Ctrl-C を押すか、別の端末で <code>kill</code> に PID を渡します。</p>
 <p><a href="https://github.com/nibuno/tiny-browser-os">ソースコード</a><a href="licenses.txt">ライセンス</a></p>
 </footer>
 </main>

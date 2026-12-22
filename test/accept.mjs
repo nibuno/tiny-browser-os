@@ -52,5 +52,10 @@ await page.click("#t0"); await page.keyboard.press("Control+c"); await page.clic
 await fresh(2); await page.click("#run"); await ran(1); await page.click("#run"); await ran(2);
 await page.click("#t1"); await page.keyboard.type("sql"); await page.waitForTimeout(1200); assert((await text("count")).startsWith("2 "), "ran ahead");
 await page.click("#run"); await ran(3); await page.click("#run"); await ran(4); ok("off the script");
+// What the kernel panel says: an owner that is gone, a sleeper, and a way out of the terminals with the keyboard.
+await fresh(2); await page.click("#run"); await ran(1); await page.click("#run"); await ran(2); await page.click("#t0"); await page.keyboard.press("Control+c");
+await until("dead owner", async () => /持ち主は終了/.test(await text("lockname"))); await type(0, "sleep 5"); await until("sleep", async () => /スリープ中/.test(await text("processes")));
+if (kind === "chromium") { await page.focus("#reset"); const tag = () => page.evaluate(() => document.activeElement.tagName); for (let n = 0; n < 8 && await tag() !== "A"; n++) await page.keyboard.press("Tab"); assert.equal(await tag(), "A", "Tab is stuck in a terminal"); }
+ok("panel and keyboard");
 await page.click("#reset"); await until("reset", async () => !/hello/.test(await screen(1)) && /\$ $/.test(await screen(1)));
 assert(!await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), "sideways scroll"); assert.deepEqual(errors, []); ok("reset, no errors"); await browser.close(); process.exit(0);

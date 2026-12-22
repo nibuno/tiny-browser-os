@@ -40,7 +40,7 @@ async function run({ program, args }) {
     poll_oneoff: async (at, events, count, r) => {
       let least = Infinity, clock = 0;
       for (let i = 0; i < count; i++) { const base = at + i * 48; if (view().getUint8(base + 8) !== 0) continue; let ms = Number(view().getBigUint64(base + 24, true)) / 1e6; if (view().getUint16(base + 40, true) & 1) ms -= view().getUint32(base + 16, true) === 0 ? Date.now() : performance.now(); if (ms < least) { least = ms; clock = i; } }
-      if (least !== Infinity) await new Promise(done => setTimeout(done, Math.max(0, least)));
+      if (least !== Infinity) await call("sleep", Math.max(0, least));
       bytes(events, 32).fill(0); view().setBigUint64(events, view().getBigUint64(at + clock * 48, true), true); u32(r, 1); return 0;
     },
     proc_exit: async code => { await call("exit", code); await new Promise(() => {}); },

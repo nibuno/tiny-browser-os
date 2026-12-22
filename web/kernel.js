@@ -97,6 +97,7 @@ export class Kernel {
   sys_spawn(p, args, output, foreground) { const pid = this.spawn(args, p.terminal, output, p.pid); if (pid > 0 && foreground) p.terminal.foreground = pid; return pid; }
   async sys_wait(p, pid) { const child = this.processes.get(pid); const code = child ? await child.exited : 0; p.terminal.foreground = 0; return code; }
   sys_kill(p, pid) { return this.kill(pid) ? 0 : 1; }
+  sys_sleep(p, ms) { return new Promise(resolve => setTimeout(resolve, ms, 0)); }
   sys_ps() { return text("PID  STATE  COMMAND\n" + [...this.processes.values()].map(p => `${String(p.pid).padEnd(4)} ${p.state.padEnd(6)} ${p.args.join(" ")}\n`).join("")); }
   sys_flock(p, fd, exclusive) {
     const file = p.fds[fd], node = file?.node; if (!node) return BADF;

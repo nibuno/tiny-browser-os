@@ -19,7 +19,7 @@ export class MiniTerminal {
   }
   // ---- keyboard. The field always holds one space so that phones report Backspace.
   listen() {
-    const field = this.keys, named = { Enter: "\r", Tab: "\t", Escape: "\x1b", ArrowUp: "\x1b[A", ArrowDown: "\x1b[B", ArrowRight: "\x1b[C", ArrowLeft: "\x1b[D", Home: "\x1b[H", End: "\x1b[F", Delete: "\x1b[3~", Backspace: "\x7f" };
+    const field = this.keys, named = { Enter: "\r", Escape: "\x1b", ArrowUp: "\x1b[A", ArrowDown: "\x1b[B", ArrowRight: "\x1b[C", ArrowLeft: "\x1b[D", Home: "\x1b[H", End: "\x1b[F", Delete: "\x1b[3~", Backspace: "\x7f" };
     const refill = () => { field.value = " "; field.setSelectionRange(1, 1); };
     // iOS turns ' into a curly quote, which SQL does not accept.
     const straight = text => text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\r?\n/g, "\r");
@@ -31,7 +31,6 @@ export class MiniTerminal {
     field.addEventListener("keydown", event => {
       if (composing || event.isComposing || event.keyCode === 229 || event.metaKey || event.altKey) return;
       let data = named[event.key];
-      if (event.key === "Tab" && event.shiftKey) return;
       if (event.ctrlKey) { if (!/^[a-z]$/i.test(event.key)) return; data = String.fromCharCode(event.key.toLowerCase().charCodeAt(0) - 96); }
       if (data) { event.preventDefault(); this.send(data); }
     });
