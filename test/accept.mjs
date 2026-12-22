@@ -1,0 +1,43 @@
+// node test/accept.mjs <chromium|webkit> [desktop|phone] [url] : walks through every lesson and checks what the kernel promises.
+// Without a url it serves web/ itself. Run `npx playwright install chromium webkit` once before.
+import { chromium, webkit } from "playwright"; import assert from "node:assert"; import { spawn } from "node:child_process"; import { mkdirSync } from "node:fs";
+const [kind = "chromium", size = "desktop", given] = process.argv.slice(2), port = 8200 + process.pid % 700, url = given ?? `http://localhost:${port}/`;
+const server = given ? null : spawn(process.execPath, [new URL("../serve.mjs", import.meta.url).pathname, port]); if (server) await new Promise(done => server.stdout.once("data", done));
+process.on("exit", () => server?.kill());
+const shots = new URL("shots/", import.meta.url).pathname; mkdirSync(shots, { recursive: true });
+const browser = await { chromium, webkit }[kind].launch(), errors = [];
+const page = await (await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 900 } })).newPage();
+page.on("pageerror", e => errors.push(String(e))); page.on("console", m => { if (m.type() === "error" && !/Refused to apply a stylesheet/.test(m.text())) errors.push(m.text()); }); // that one is Playwright's own, from a screenshot in WebKit
+const screen = i => page.evaluate(n => os.screen(n), i), text = id => page.locator("#" + id).textContent();
+const until = async (what, test, ms = 9000) => { const end = Date.now() + ms; while (!await test()) { if (Date.now() > end) throw Error(`${what}\n--- A\n${await screen(0)}\n--- B\n${await screen(1)}`); await page.waitForTimeout(20); } };
+const type = async (i, line) => { await page.click("#t" + i); await page.keyboard.type(line); await page.keyboard.press("Enter"); };
+const fresh = async i => { await page.locator("#lessons button").nth(i).click(); for (const t of [0, 1]) await until("no prompt", async () => /\$ $/.test(await screen(t))); };
+const ok = (name, more = "") => console.log(`${kind} ${size} ok ${name} ${more}`);
+
+await page.goto(url); const begun = Date.now(); await page.waitForFunction(() => window.os, null, { timeout: 8000 }).catch(async () => { throw Error(await text("note") + " " + errors); }); await until("no prompt", async () => /\$ $/.test(await screen(0)));
+assert.equal(await page.evaluate(() => crossOriginIsolated), false); ok("starts, not cross-origin isolated", `${Date.now() - begun} ms`);
+const names = await page.locator("#lessons button").allTextContents();
+for (const [i, name] of names.entries()) {
+  if (i) await page.click("#run");
+  await until(name, async () => (await text("count")).startsWith("0 "));
+  const total = Number((await text("count")).split("/")[1]);
+  for (let n = 1; n <= total; n++) {
+    await page.click("#run");
+    await until(`${name} ${n}`, async () => (await text("count")).startsWith(n + " ") || /手順と違う/.test(await text("note")), 12000);
+    assert(!/手順と違う/.test(await text("note")), `${name} ${n}\n${await screen(0)}\n---\n${await screen(1)}`);
+    await page.screenshot({ path: `${shots}${kind}-${size}-${i + 1}-${n}.png` });
+  }
+  ok(`lesson ${name}`, total + " steps");
+}
+// While the two loops still run: how long does another program take to start, read a file and exit?
+const times = await page.evaluate(async () => { const times = []; for (let i = 0; i < 11; i++) { const t = performance.now(), pid = os.kernel.spawn(["cat", "seats"], os.terminals[1]); await os.kernel.processes.get(pid).exited; times.push(performance.now() - t); } return times.sort((a, b) => a - b); });
+ok("a program runs beside two endless loops", `${times[5].toFixed(1)} ms (median)`);
+await fresh(1); assert(!/spin/.test(await text("processes")));
+// By hand: the lesson follows, and Ctrl-C on the owner hands the lock over.
+await type(0, "buy --lock"); await until("typed step 1", async () => (await text("count")).startsWith("1 "));
+await type(1, "buy --lock"); await until("typed step 2", async () => (await text("count")).startsWith("2 ")); await until("list", async () => /ロック待ち/.test(await text("processes")));
+await page.waitForTimeout(500); assert(!/2 left/.test(await screen(1)), "B did not wait");
+await page.click("#t0"); await page.keyboard.press("Control+c"); await until("lock not handed over", async () => /2 left/.test(await screen(1))); ok("typed by hand; a killed owner releases the lock");
+await fresh(0); await type(0, "echo hello > note"); await type(1, "cat note"); await until("no shared file", async () => /\nhello\n/.test(await screen(1))); ok("both terminals share files");
+await page.click("#reset"); await until("reset", async () => !/hello/.test(await screen(1)) && /\$ $/.test(await screen(1)));
+assert(!await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), "sideways scroll"); assert.deepEqual(errors, []); ok("reset, no errors"); await browser.close(); process.exit(0);

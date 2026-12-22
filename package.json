@@ -1,0 +1,12 @@
+{
+  "name": "tiny-browser-os",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "test": "node test/accept.mjs chromium && node test/accept.mjs webkit"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}
