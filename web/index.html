@@ -23,10 +23,10 @@
 <section aria-label="端末 A"><h2>A</h2><div class="term" id="t0"></div></section>
 <section aria-label="端末 B"><h2>B</h2><div class="term" id="t1"></div></section>
 </div>
-<p class="small" id="keys">コマンドは <code>ls cat echo ps kill sleep spin buy sqlite3</code>。<code>&amp;</code> で裏で実行し、<code>&gt;</code> でファイルに書き、Ctrl-C で止めます。端末から出るには Shift+Tab を押します。</p>
+<p class="small" id="keys">コマンドは <code>ls cat echo ps kill sleep spin buy sqlite3</code>。<code>&amp;</code> で裏で実行し、<code>&gt;</code> でファイルに書きます（前後に空白が要ります）。止めるには Ctrl-C を押すか、別の端末で <code>kill</code> に PID を渡します。端末から出るには Shift+Tab を押します。</p>
 <h2>プロセス</h2>
 <table><thead><tr><th>PID</th><th>端末</th><th>コマンド</th><th>状態</th></tr></thead><tbody id="processes"></tbody></table>
-<p><button id="reset" type="button">最初に戻す</button></p>
+<p><button id="reset" type="button" disabled>最初に戻す</button></p>
 </main>
 <script type="module" src="main.js"></script>
 </body>

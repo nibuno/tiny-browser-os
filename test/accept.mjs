@@ -1,10 +1,10 @@
 // node test/accept.mjs <chromium|webkit> [desktop|phone] [url] : walks through every lesson and checks what the kernel promises.
 // Without a url it serves web/ itself. Run `npx playwright install chromium webkit` once before.
-import { chromium, webkit } from "playwright"; import assert from "node:assert"; import { spawn } from "node:child_process"; import { mkdirSync } from "node:fs";
+import { chromium, webkit } from "playwright"; import assert from "node:assert"; import { spawn } from "node:child_process"; import { mkdirSync } from "node:fs"; import { fileURLToPath } from "node:url";
 const [kind = "chromium", size = "desktop", given] = process.argv.slice(2), port = 8200 + process.pid % 700, url = given ?? `http://localhost:${port}/`;
-const server = given ? null : spawn(process.execPath, [new URL("../serve.mjs", import.meta.url).pathname, port]); if (server) await new Promise(done => server.stdout.once("data", done));
+const server = given ? null : spawn(process.execPath, [fileURLToPath(new URL("../serve.mjs", import.meta.url)), port]); if (server) await new Promise(done => server.stdout.once("data", done));
 process.on("exit", () => server?.kill());
-const shots = new URL("shots/", import.meta.url).pathname; mkdirSync(shots, { recursive: true });
+const shots = fileURLToPath(new URL("shots/", import.meta.url)); mkdirSync(shots, { recursive: true });
 const browser = await { chromium, webkit }[kind].launch(), errors = [];
 const page = await (await browser.newContext(size === "phone" ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1280, height: 900 } })).newPage();
 page.on("pageerror", e => errors.push(String(e))); page.on("console", m => { if (m.type() === "error" && !/Refused to apply a stylesheet/.test(m.text())) errors.push(m.text()); }); // that one is Playwright's own, from a screenshot in WebKit
@@ -39,5 +39,12 @@ await type(1, "buy --lock"); await until("typed step 2", async () => (await text
 await page.waitForTimeout(500); assert(!/2 left/.test(await screen(1)), "B did not wait");
 await page.click("#t0"); await page.keyboard.press("Control+c"); await until("lock not handed over", async () => /2 left/.test(await screen(1))); ok("typed by hand; a killed owner releases the lock");
 await fresh(0); await type(0, "echo hello > note"); await type(1, "cat note"); await until("no shared file", async () => /\nhello\n/.test(await screen(1))); ok("both terminals share files");
+// Off the script: half-typed text, a program that is gone, and a lesson that must not run ahead.
+const ran = n => until(`step ${n}`, async () => (await text("count")).startsWith(n + " "), 12000);
+await fresh(0); await page.click("#t0"); await page.keyboard.type("ec"); await page.click("#run"); await ran(1);
+await page.click("#t0"); await page.keyboard.press("Control+c"); await page.click("#run"); await ran(2); await page.click("#run"); assert.match(await text("note"), /手順と違う/);
+await fresh(2); await page.click("#run"); await ran(1); await page.click("#run"); await ran(2);
+await page.click("#t1"); await page.keyboard.type("sql"); await page.waitForTimeout(1200); assert((await text("count")).startsWith("2 "), "ran ahead");
+await page.click("#run"); await ran(3); await page.click("#run"); await ran(4); ok("off the script");
 await page.click("#reset"); await until("reset", async () => !/hello/.test(await screen(1)) && /\$ $/.test(await screen(1)));
 assert(!await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), "sideways scroll"); assert.deepEqual(errors, []); ok("reset, no errors"); await browser.close(); process.exit(0);
